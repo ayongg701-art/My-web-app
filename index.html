@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Web App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      align-self: flex-start;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #38bdf8;
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .count-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      min-width: 64px;
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f1f5f9;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .note-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+
+    .note-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .note-item {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.93rem;
+      word-break: break-word;
+    }
+
+    .empty-msg {
+      color: #94a3b8;
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="header">
+      <h1>আমার প্রথম ওয়েব অ্যাপ</h1>
+      <p>GitHub Pages দিয়ে লাইভ চালানোর জন্য প্রস্তুত</p>
+    </div>
+
+    <section class="card">
+      <div class="card-title">কুইক কাউন্টার</div>
+      <div class="counter-box">
+        <div class="count-value" id="countDisplay">0</div>
+        <div class="btn-row">
+          <button class="btn-secondary" type="button" onclick="changeCount(-1)">-1</button>
+          <button class="btn-primary" type="button" onclick="changeCount(1)">+1</button>
+          <button class="btn-secondary" type="button" onclick="resetCount()">রিসেট</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">ছোট নোটস</div>
+      <form class="note-form" id="noteForm">
+        <input type="text" id="noteInput" placeholder="একটি নোট লিখুন..." required />
+        <button class="btn-primary" type="submit">যোগ করুন</button>
+      </form>
+      <ul class="note-list" id="noteList"></ul>
+    </section>
+  </main>
+
+  <script>
+    const COUNT_KEY = "my_web_app_count_v1";
+    const NOTES_KEY = "my_web_app_notes_v1";
+
+    let count = Number(localStorage.getItem(COUNT_KEY) || 0);
+    let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+
+    const countDisplay = document.getElementById("countDisplay");
+    const noteForm = document.getElementById("noteForm");
+    const noteInput = document.getElementById("noteInput");
+    const noteList = document.getElementById("noteList");
+
+    function renderCount() {
+      countDisplay.textContent = count;
+      localStorage.setItem(COUNT_KEY, String(count));
+    }
+
+    function changeCount(delta) {
+      count += delta;
+      renderCount();
+    }
+
+    function resetCount() {
+      count = 0;
+      renderCount();
+    }
+
+    function renderNotes() {
+      noteList.innerHTML = "";
+      if (notes.length === 0) {
+        noteList.innerHTML = '<li class="empty-msg">এখনো কোনো নোট যোগ করা হয়নি।</li>';
+      } else {
+        notes.forEach((text, index) => {
+          const li = document.createElement("li");
+          li.className = "note-item";
+
+          const span = document.createElement("span");
+          span.textContent = text;
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-danger";
+          delBtn.type = "button";
+          delBtn.textContent = "মুছুন";
+          delBtn.onclick = () => deleteNote(index);
+
+          li.appendChild(span);
+          li.appendChild(delBtn);
+          noteList.appendChild(li);
+        });
+      }
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    }
+
+    function deleteNote(index) {
+      notes.splice(index, 1);
+      renderNotes();
+    }
+
+    noteForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = noteInput.value.trim();
+      if (!value) return;
+      notes.unshift(value);
+      noteInput.value = "";
+      renderNotes();
+    });
+
+    renderCount();
+    renderNotes();
+  </script>
+</body>
+</html>
